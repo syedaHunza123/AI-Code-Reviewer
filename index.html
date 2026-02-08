@@ -1,0 +1,1697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Code Reviewer | Instant AI-powered feedback for better code</title>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #8b5cf6;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --dark-bg: #0f172a;
+            --card-bg: #1e293b;
+            --input-bg: #334155;
+            --border-color: #475569;
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+            --shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-md: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            --border-radius-sm: 4px;
+            --border-radius-md: 8px;
+            --border-radius-lg: 12px;
+            --transition: all 0.3s cubic-bezier(0.165, 0.84, 0.44, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+            background: var(--dark-bg);
+            color: var(--text-primary);
+            line-height: 1.6;
+            padding: 0;
+            margin: 0;
+            min-height: 100vh;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(99, 102, 241, 0.1) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(139, 92, 246, 0.1) 0%, transparent 20%),
+                radial-gradient(circle at 50% 50%, rgba(16, 185, 129, 0.05) 0%, transparent 30%);
+            background-attachment: fixed;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1.5rem;
+        }
+
+        header {
+            text-align: center;
+            padding: 2rem 1rem;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .app-title {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(90deg, var(--primary), var(--secondary), var(--success));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.025em;
+        }
+
+        .app-subtitle {
+            font-size: 1.25rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--border-radius-lg);
+            box-shadow: var(--shadow-lg);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            transition: var(--transition);
+            border: 1px solid var(--border-color);
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 25px 30px -10px rgba(0, 0, 0, 0.3);
+        }
+
+        .card-title {
+            display: flex;
+            align-items: center;
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1.25rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .card-title i {
+            margin-right: 0.75rem;
+            font-size: 1.75rem;
+        }
+
+        .api-key-container {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .api-key-input-group {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .api-key-input {
+            flex: 1;
+            background: var(--input-bg);
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius-md);
+            padding: 0.75rem 1rem;
+            color: var(--text-primary);
+            font-family: monospace;
+            font-size: 0.9rem;
+            transition: var(--transition);
+        }
+
+        .api-key-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+        }
+
+        .api-key-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius-md);
+            padding: 0.75rem 1.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            font-size: 0.95rem;
+            min-width: 100px;
+        }
+
+        .btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: var(--input-bg);
+            color: var(--text-secondary);
+        }
+
+        .btn-secondary:hover {
+            background: #475569;
+        }
+
+        .btn-success {
+            background: var(--success);
+        }
+
+        .btn-success:hover {
+            background: #0da271;
+        }
+
+        .btn-warning {
+            background: var(--warning);
+            color: #0f172a;
+        }
+
+        .btn-warning:hover {
+            background: #e38f07;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn:disabled:hover {
+            background: var(--primary);
+        }
+
+        .language-selector {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .language-select {
+            background: var(--input-bg);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius-md);
+            padding: 0.75rem;
+            font-size: 1rem;
+            min-width: 150px;
+            transition: var(--transition);
+        }
+
+        .language-select:focus {
+            outline: none;
+            border-color: var(--secondary);
+            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2);
+        }
+
+        .language-badge {
+            background: var(--secondary);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+
+        .editor-container {
+            display: flex;
+            background: #1e1e1e;
+            border-radius: var(--border-radius-md);
+            overflow: hidden;
+            font-family: 'Fira Code', 'Courier New', monospace;
+            margin-top: 1rem;
+        }
+
+        .line-numbers {
+            background: #252526;
+            color: #858585;
+            padding: 10px 8px;
+            text-align: right;
+            user-select: none;
+            min-width: 40px;
+            font-family: inherit;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        #code-input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: #d4d4d4;
+            padding: 10px;
+            resize: none;
+            outline: none;
+            font-family: inherit;
+            font-size: 14px;
+            line-height: 1.5;
+            min-height: 300px;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        #code-input::placeholder {
+            color: #555;
+            opacity: 1;
+        }
+
+        .char-counter {
+            text-align: right;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: 0.5rem;
+        }
+
+        .editor-actions {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 0.75rem;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .review-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+
+        .toggle-container {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .toggle-label {
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 48px;
+            height: 26px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: var(--input-bg);
+            transition: var(--transition);
+            border-radius: 34px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: var(--transition);
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: var(--primary);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(22px);
+        }
+
+        .review-btn-container {
+            text-align: center;
+            margin: 1.5rem 0;
+        }
+
+        .review-btn {
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            padding: 1rem 2.5rem;
+            font-size: 1.1rem;
+            font-weight: 700;
+            min-width: 180px;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+        }
+
+        .review-btn:hover {
+            background: linear-gradient(90deg, var(--primary-dark), #7c3aed);
+            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.6);
+        }
+
+        .review-btn:disabled {
+            background: var(--input-bg);
+            box-shadow: none;
+        }
+
+        .spinner {
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top: 3px solid white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            margin-right: 8px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .review-output {
+            display: none;
+            margin-top: 2rem;
+        }
+
+        .review-section {
+            background: var(--input-bg);
+            border-radius: var(--border-radius-md);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            border-left: 4px solid var(--primary);
+            position: relative;
+        }
+
+        .review-section.bugs { border-left-color: var(--danger); }
+        .review-section.optimization { border-left-color: var(--warning); }
+        .review-section.best-practices { border-left-color: var(--success); }
+        .review-section.security { border-left-color: #c026d3; }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            font-size: 1.35rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            gap: 0.75rem;
+        }
+
+        .section-title i {
+            font-size: 1.5rem;
+        }
+
+        .review-content {
+            line-height: 1.7;
+            white-space: pre-wrap;
+            font-family: 'Fira Code', 'Courier New', monospace;
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+        }
+
+        .review-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.75rem;
+            margin-top: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .history-container {
+            margin-top: 2rem;
+        }
+
+        .history-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .history-item {
+            background: var(--input-bg);
+            border-radius: var(--border-radius-md);
+            padding: 1rem;
+            cursor: pointer;
+            transition: var(--transition);
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .history-item:hover {
+            transform: translateY(-2px);
+            border-color: var(--primary);
+            box-shadow: var(--shadow-md);
+        }
+
+        .history-time {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+        }
+
+        .history-code {
+            font-family: monospace;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-bottom: 0.5rem;
+            flex-grow: 1;
+        }
+
+        .history-language {
+            background: var(--card-bg);
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .sample-btn {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--success);
+            border: 1px solid var(--success);
+        }
+
+        .sample-btn:hover {
+            background: rgba(16, 185, 129, 0.25);
+        }
+
+        .clear-btn {
+            background: rgba(239, 68, 68, 0.15);
+            color: var(--danger);
+            border: 1px solid var(--danger);
+        }
+
+        .clear-btn:hover {
+            background: rgba(239, 68, 68, 0.25);
+        }
+
+        .copy-btn {
+            background: rgba(99, 102, 241, 0.15);
+            color: var(--primary);
+            border: 1px solid var(--primary);
+        }
+
+        .copy-btn:hover {
+            background: rgba(99, 102, 241, 0.25);
+        }
+
+        .export-btn {
+            background: rgba(139, 92, 246, 0.15);
+            color: var(--secondary);
+            border: 1px solid var(--secondary);
+        }
+
+        .export-btn:hover {
+            background: rgba(139, 92, 246, 0.25);
+        }
+
+        .error-message {
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid var(--danger);
+            color: var(--danger);
+            border-radius: var(--border-radius-md);
+            padding: 1rem;
+            margin: 1rem 0;
+            display: none;
+        }
+
+        .success-message {
+            background: rgba(16, 185, 129, 0.15);
+            border: 1px solid var(--success);
+            color: var(--success);
+            border-radius: var(--border-radius-md);
+            padding: 1rem;
+            margin: 1rem 0;
+            display: none;
+        }
+
+        .api-key-display {
+            background: var(--input-bg);
+            border-radius: var(--border-radius-md);
+            padding: 1rem;
+            margin-top: 0.75rem;
+            font-family: monospace;
+            font-size: 0.9rem;
+            display: none;
+        }
+
+        .api-key-mask {
+            letter-spacing: 0.2em;
+        }
+
+        .api-key-actions {
+            display: flex;
+            gap: 0.75rem;
+            margin-top: 0.75rem;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+            
+            .app-title {
+                font-size: 2rem;
+            }
+            
+            .app-subtitle {
+                font-size: 1.1rem;
+            }
+            
+            .card {
+                padding: 1.25rem;
+            }
+            
+            .language-selector {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .api-key-input-group {
+                flex-direction: column;
+            }
+            
+            .review-options {
+                grid-template-columns: 1fr;
+            }
+            
+            .editor-container {
+                flex-direction: column;
+            }
+            
+            .line-numbers {
+                min-width: 100%;
+                text-align: center;
+                padding: 8px;
+            }
+            
+            .history-list {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(99, 102, 241, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0); }
+        }
+
+        .section-divider {
+            height: 1px;
+            background: var(--border-color);
+            margin: 1.5rem 0;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-muted);
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.3;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .tooltip {
+            position: relative;
+            display: inline-block;
+        }
+
+        .tooltip .tooltip-text {
+            visibility: hidden;
+            width: 200px;
+            background: var(--card-bg);
+            color: var(--text-primary);
+            text-align: center;
+            border-radius: 6px;
+            padding: 8px;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            transform: translateX(-50%);
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 0.85rem;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border-color);
+        }
+
+        .tooltip:hover .tooltip-text {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .tooltip .tooltip-text::after {
+            content: "";
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            margin-left: -5px;
+            border-width: 5px;
+            border-style: solid;
+            border-color: var(--card-bg) transparent transparent transparent;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1 class="app-title">AI Code Reviewer</h1>
+            <p class="app-subtitle">Instant AI-powered feedback for better code. Get insights on bugs, performance, security, and best practices.</p>
+        </header>
+
+        <main>
+            <section class="card">
+                <h2 class="card-title">🔑 API Key Setup</h2>
+                <div class="api-key-container">
+                    <div class="api-key-input-group">
+                        <input type="password" id="api-key-input" class="api-key-input" placeholder="Paste your OpenRouter API key here..." autocomplete="off">
+                        <button id="save-api-key" class="btn">
+                            <span>Save Key</span>
+                        </button>
+                    </div>
+                    <div id="api-key-display" class="api-key-display">
+                        API Key: <span id="api-key-masked" class="api-key-mask"></span>
+                    </div>
+                    <div id="api-key-actions" class="api-key-actions hidden">
+                        <button id="clear-api-key" class="btn btn-warning">
+                            <i>⌫</i> Clear Key
+                        </button>
+                        <button id="copy-api-key" class="btn copy-btn">
+                            <i>⎘</i> Copy Key
+                        </button>
+                    </div>
+                    <div id="api-key-error" class="error-message">
+                        Please enter a valid OpenRouter API key to proceed.
+                    </div>
+                    <div id="api-key-success" class="success-message">
+                        API key saved successfully! You can now review your code.
+                    </div>
+                </div>
+            </section>
+
+            <section class="card">
+                <h2 class="card-title">⚙️ Configuration</h2>
+                <div class="language-selector">
+                    <div>
+                        <label for="language-select" style="margin-right: 0.5rem; font-weight: 500;">Language:</label>
+                        <select id="language-select" class="language-select">
+                            <option value="JavaScript">JavaScript</option>
+                            <option value="React">React</option>
+                            <option value="Node.js">Node.js</option>
+                        </select>
+                    </div>
+                    <div class="language-badge" id="language-badge">JavaScript</div>
+                </div>
+
+                <div class="section-divider"></div>
+
+                <h3 style="margin-bottom: 1rem; font-weight: 600;">Review Focus Areas:</h3>
+                <div class="review-options">
+                    <div class="toggle-container">
+                        <label class="toggle-label">
+                            <span>🔴 Bug Detection</span>
+                        </label>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="bug-detection" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="toggle-container">
+                        <label class="toggle-label">
+                            <span>⚡ Performance Optimization</span>
+                        </label>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="performance" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="toggle-container">
+                        <label class="toggle-label">
+                            <span>✅ Best Practices</span>
+                        </label>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="best-practices" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="toggle-container">
+                        <label class="toggle-label">
+                            <span>🔐 Security Review</span>
+                        </label>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="security" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+            </section>
+
+            <section class="card">
+                <h2 class="card-title">💻 Code Editor</h2>
+                <div class="editor-container">
+                    <div class="line-numbers" id="line-numbers">1</div>
+                    <textarea id="code-input" spellcheck="false" placeholder="// Paste your code here or click 'Load Sample' below...
+
+// Example JavaScript function
+function calculateTotal(items) {
+  let total = 0;
+  for (let i = 0; i < items.length; i++) {
+    total += items[i].price;
+  }
+  return total;
+}
+
+// Example usage
+const cartItems = [
+  { name: 'Item 1', price: 29.99 },
+  { name: 'Item 2', price: 15.50 },
+  { name: 'Item 3', price: 8.75 }
+];
+
+console.log('Total:', calculateTotal(cartItems));">Loading sample code...</textarea>
+                </div>
+                <div class="char-counter"><span id="char-count">0</span> characters</div>
+                <div class="editor-actions">
+                    <div>
+                        <button id="load-sample" class="btn sample-btn">
+                            <i>✎</i> Load Sample Code
+                        </button>
+                        <button id="clear-editor" class="btn clear-btn">
+                            <i>🗑️</i> Clear Editor
+                        </button>
+                    </div>
+                    <div>
+                        <button id="copy-code" class="btn copy-btn">
+                            <i>⎘</i> Copy Code
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <div class="review-btn-container">
+                <button id="review-btn" class="btn review-btn pulse">
+                    <span>Review Code</span>
+                </button>
+            </div>
+
+            <section id="review-output" class="card review-output">
+                <h2 class="card-title">🤖 AI Review Results</h2>
+                <div id="review-error" class="error-message"></div>
+                
+                <div class="review-section bugs">
+                    <h3 class="section-title">🔴 Bugs Found</h3>
+                    <div class="review-content" id="bugs-content">Loading...</div>
+                </div>
+                
+                <div class="review-section optimization">
+                    <h3 class="section-title">⚡ Optimization Tips</h3>
+                    <div class="review-content" id="optimization-content">Loading...</div>
+                </div>
+                
+                <div class="review-section best-practices">
+                    <h3 class="section-title">✅ Best Practices</h3>
+                    <div class="review-content" id="best-practices-content">Loading...</div>
+                </div>
+                
+                <div class="review-section security">
+                    <h3 class="section-title">🔐 Security Notes</h3>
+                    <div class="review-content" id="security-content">Loading...</div>
+                </div>
+                
+                <div class="review-actions">
+                    <button id="copy-review" class="btn copy-btn">
+                        <i>⎘</i> Copy Full Review
+                    </button>
+                    <button id="export-review" class="btn export-btn">
+                        <i>↓</i> Export as TXT
+                    </button>
+                    <button id="new-review" class="btn btn-secondary">
+                        <i>✨</i> New Review
+                    </button>
+                </div>
+            </section>
+
+            <section class="card history-container">
+                <h2 class="card-title">🕒 Review History</h2>
+                <div id="history-list" class="history-list">
+                    <div class="empty-state">
+                        <div>🕗</div>
+                        <p>No review history yet. Review some code to see it here!</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer style="text-align: center; padding: 2rem; color: var(--text-muted); font-size: 0.9rem; margin-top: 2rem; border-top: 1px solid var(--border-color);">
+            <p>AI Code Reviewer &copy; 2026 | Powered by OpenRouter API | All reviews are processed securely in your browser</p>
+            <p style="margin-top: 0.5rem; font-size: 0.85rem;">Note: Your API key is stored only in your browser's localStorage and never sent to any server except OpenRouter when making requests.</p>
+        </footer>
+    </div>
+
+    <script>
+        // DOM Elements
+        const apiKeyInput = document.getElementById('api-key-input');
+        const saveApiKeyBtn = document.getElementById('save-api-key');
+        const apiKeyDisplay = document.getElementById('api-key-display');
+        const apiKeyMasked = document.getElementById('api-key-masked');
+        const apiKeyActions = document.getElementById('api-key-actions');
+        const clearApiKeyBtn = document.getElementById('clear-api-key');
+        const copyApiKeyBtn = document.getElementById('copy-api-key');
+        const apiKeyError = document.getElementById('api-key-error');
+        const apiKeySuccess = document.getElementById('api-key-success');
+        
+        const languageSelect = document.getElementById('language-select');
+        const languageBadge = document.getElementById('language-badge');
+        
+        const codeInput = document.getElementById('code-input');
+        const lineNumbers = document.getElementById('line-numbers');
+        const charCount = document.getElementById('char-count');
+        
+        const loadSampleBtn = document.getElementById('load-sample');
+        const clearEditorBtn = document.getElementById('clear-editor');
+        const copyCodeBtn = document.getElementById('copy-code');
+        
+        const bugDetectionToggle = document.getElementById('bug-detection');
+        const performanceToggle = document.getElementById('performance');
+        const bestPracticesToggle = document.getElementById('best-practices');
+        const securityToggle = document.getElementById('security');
+        
+        const reviewBtn = document.getElementById('review-btn');
+        const reviewOutput = document.getElementById('review-output');
+        const reviewError = document.getElementById('review-error');
+        
+        const bugsContent = document.getElementById('bugs-content');
+        const optimizationContent = document.getElementById('optimization-content');
+        const bestPracticesContent = document.getElementById('best-practices-content');
+        const securityContent = document.getElementById('security-content');
+        
+        const copyReviewBtn = document.getElementById('copy-review');
+        const exportReviewBtn = document.getElementById('export-review');
+        const newReviewBtn = document.getElementById('new-review');
+        
+        const historyList = document.getElementById('history-list');
+        
+        // Sample codes for different languages
+        const sampleCodes = {
+            JavaScript: `// Calculate total price with tax
+function calculateTotal(items, taxRate = 0.08) {
+  let total = 0;
+  for (let i = 0; i < items.length; i++) {
+    total += items[i].price * items[i].quantity;
+  }
+  return total * (1 + taxRate);
+}
+
+// Process user orders
+function processOrders(orders) {
+  orders.forEach(order => {
+    const total = calculateTotal(order.items);
+    console.log(\`Order \${order.id} total: \$\${total.toFixed(2)}\`);
+    // Missing error handling and validation
+  });
+}
+
+// Example usage
+const userOrders = [
+  {
+    id: 'ORD-001',
+    items: [
+      { name: 'Laptop', price: 999.99, quantity: 1 },
+      { name: 'Mouse', price: 25.50, quantity: 2 }
+    ]
+  },
+  {
+    id: 'ORD-002',
+    items: [
+      { name: 'Keyboard', price: 75.00, quantity: 1 }
+    ]
+  }
+];
+
+processOrders(userOrders);`,
+            
+            React: `import React, { useState, useEffect } from 'react';
+
+// User profile component with potential issues
+const UserProfile = ({ userId }) => {
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  // Fetch user data - missing dependency array
+  useEffect(() => {
+    fetch(\`/api/users/\${userId}\`)
+      .then(response => response.json())
+      .then(data => {
+        setUser(data);
+        setLoading(false);
+      })
+      .catch(err => {
+        setError(err.message);
+        setLoading(false);
+      });
+  }); // Missing dependency array - will cause infinite loop
+
+  // Memory leak potential - setState after unmount
+  const updateUserStatus = (status) => {
+    fetch(\`/api/users/\${userId}/status\`, {
+      method: 'POST',
+      body: JSON.stringify({ status })
+    })
+    .then(response => response.json())
+    .then(data => setUser(data)); // No cleanup check
+  };
+
+  if (loading) return <div>Loading...</div>;
+  if (error) return <div>Error: {error}</div>;
+  if (!user) return <div>No user found</div>;
+
+  return (
+    <div className="user-profile">
+      <h1>{user.name}</h1>
+      <p>Email: {user.email}</p>
+      <p>Status: {user.status}</p>
+      
+      {/* Inline handler causing re-renders */}
+      <button onClick={() => updateUserStatus('active')}>
+        Set Active
+      </button>
+      
+      {/* Missing key prop */}
+      <ul>
+        {user.orders.map(order => (
+          <li>
+            {order.product} - $\${order.amount}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+};
+
+export default UserProfile;`,
+            
+            "Node.js": `const express = require('express');
+const fs = require('fs');
+const path = require('path');
+const { exec } = require('child_process');
+
+const app = express();
+app.use(express.json());
+
+// Insecure file read - path traversal vulnerability
+app.get('/file/:filename', (req, res) => {
+  const filePath = path.join(__dirname, 'files', req.params.filename);
+  
+  // No validation of filename parameter
+  fs.readFile(filePath, 'utf8', (err, data) => {
+    if (err) {
+      return res.status(500).send('Error reading file');
+    }
+    res.send(data);
+  });
+});
+
+// Command injection vulnerability
+app.post('/run-command', (req, res) => {
+  const { command } = req.body;
+  
+  // Directly using user input in system command
+  exec(command, (error, stdout, stderr) => {
+    if (error) {
+      return res.status(500).json({ error: error.message });
+    }
+    res.json({ output: stdout });
+  });
+});
+
+// Memory leak - no input validation or size limits
+app.post('/process-data', (req, res) => {
+  const { data } = req.body;
+  
+  // Processing large data without limits
+  const processed = data.map(item => {
+    return {
+      id: item.id,
+      value: item.value * 2,
+      timestamp: new Date()
+    };
+  });
+  
+  res.json({ processed, count: processed.length });
+});
+
+// Insecure password handling
+app.post('/login', (req, res) => {
+  const { username, password } = req.body;
+  
+  // Storing passwords in plain text
+  const users = JSON.parse(fs.readFileSync('users.json', 'utf8'));
+  const user = users.find(u => u.username === username && u.password === password);
+  
+  if (user) {
+    // Sending sensitive data in response
+    res.json({ success: true, user: user });
+  } else {
+    res.status(401).json({ success: false, message: 'Invalid credentials' });
+  }
+});
+
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => {
+  console.log(\`Server running on port \${PORT}\`);
+});`
+        };
+
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', () => {
+            // Load saved API key if exists
+            loadApiKey();
+            
+            // Set initial language and sample code
+            updateLanguageBadge();
+            loadSampleCode();
+            
+            // Update line numbers and character count
+            updateLineNumbers();
+            updateCharCount();
+            
+            // Load review history
+            loadHistory();
+            
+            // Set up event listeners
+            setupEventListeners();
+        });
+
+        // Set up all event listeners
+        function setupEventListeners() {
+            // API Key handling
+            saveApiKeyBtn.addEventListener('click', saveApiKey);
+            clearApiKeyBtn.addEventListener('click', clearApiKey);
+            copyApiKeyBtn.addEventListener('click', copyApiKey);
+            
+            // Language selection
+            languageSelect.addEventListener('change', () => {
+                updateLanguageBadge();
+                loadSampleCode();
+            });
+            
+            // Code editor events
+            codeInput.addEventListener('input', () => {
+                updateLineNumbers();
+                updateCharCount();
+            });
+            
+            codeInput.addEventListener('scroll', () => {
+                lineNumbers.scrollTop = codeInput.scrollTop;
+            });
+            
+            // Editor actions
+            loadSampleBtn.addEventListener('click', loadSampleCode);
+            clearEditorBtn.addEventListener('click', clearEditor);
+            copyCodeBtn.addEventListener('click', copyCode);
+            
+            // Review button
+            reviewBtn.addEventListener('click', reviewCode);
+            
+            // Review actions
+            copyReviewBtn.addEventListener('click', copyReview);
+            exportReviewBtn.addEventListener('click', exportReview);
+            newReviewBtn.addEventListener('click', () => {
+                reviewOutput.style.display = 'none';
+                codeInput.focus();
+            });
+            
+            // Keyboard shortcut: Ctrl+Enter or Cmd+Enter to review code
+            document.addEventListener('keydown', (e) => {
+                if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                    reviewCode();
+                }
+            });
+        }
+
+        // API Key Functions
+        function saveApiKey() {
+            const apiKey = apiKeyInput.value.trim();
+            
+            if (!apiKey) {
+                showError(apiKeyError, 'Please enter your OpenRouter API key');
+                return;
+            }
+            
+            // Validate API key format (basic validation)
+            if (apiKey.length < 20) {
+                showError(apiKeyError, 'API key appears to be invalid. Please check and try again.');
+                return;
+            }
+            
+            // Save to localStorage
+            localStorage.setItem('openrouter_api_key', apiKey);
+            
+            // Show masked key
+            apiKeyMasked.textContent = apiKey.substring(0, 4) + '*'.repeat(apiKey.length - 8) + apiKey.substring(apiKey.length - 4);
+            apiKeyDisplay.style.display = 'block';
+            apiKeyActions.classList.remove('hidden');
+            
+            // Show success message
+            apiKeySuccess.style.display = 'block';
+            apiKeyError.style.display = 'none';
+            
+            // Clear input and hide after delay
+            apiKeyInput.value = '';
+            setTimeout(() => {
+                apiKeySuccess.style.display = 'none';
+            }, 5000);
+            
+            // Focus on code editor
+            codeInput.focus();
+        }
+        
+        function loadApiKey() {
+            const savedKey = localStorage.getItem('openrouter_api_key');
+            if (savedKey) {
+                apiKeyMasked.textContent = savedKey.substring(0, 4) + '*'.repeat(savedKey.length - 8) + savedKey.substring(savedKey.length - 4);
+                apiKeyDisplay.style.display = 'block';
+                apiKeyActions.classList.remove('hidden');
+            }
+        }
+        
+        function clearApiKey() {
+            localStorage.removeItem('openrouter_api_key');
+            apiKeyDisplay.style.display = 'none';
+            apiKeyActions.classList.add('hidden');
+            apiKeyInput.focus();
+        }
+        
+        function copyApiKey() {
+            const savedKey = localStorage.getItem('openrouter_api_key');
+            if (savedKey) {
+                navigator.clipboard.writeText(savedKey).then(() => {
+                    showTemporaryMessage(copyApiKeyBtn, 'Copied!', () => {
+                        copyApiKeyBtn.innerHTML = '<i>⎘</i> Copy Key';
+                    });
+                    copyApiKeyBtn.innerHTML = '<i>✓</i> Copied!';
+                });
+            }
+        }
+
+        // Language and Code Editor Functions
+        function updateLanguageBadge() {
+            const selectedLanguage = languageSelect.value;
+            languageBadge.textContent = selectedLanguage;
+            
+            // Update placeholder based on language
+            codeInput.placeholder = `// Write your ${selectedLanguage} code here...\n\n${sampleCodes[selectedLanguage].split('\n').slice(0, 5).join('\n')}`;
+        }
+        
+        function loadSampleCode() {
+            const selectedLanguage = languageSelect.value;
+            codeInput.value = sampleCodes[selectedLanguage];
+            updateLineNumbers();
+            updateCharCount();
+        }
+        
+        function clearEditor() {
+            codeInput.value = '';
+            updateLineNumbers();
+            updateCharCount();
+            codeInput.focus();
+        }
+        
+        function copyCode() {
+            if (!codeInput.value.trim()) {
+                showTemporaryMessage(copyCodeBtn, 'No code to copy', () => {
+                    copyCodeBtn.innerHTML = '<i>⎘</i> Copy Code';
+                });
+                return;
+            }
+            
+            navigator.clipboard.writeText(codeInput.value).then(() => {
+                showTemporaryMessage(copyCodeBtn, 'Copied!', () => {
+                    copyCodeBtn.innerHTML = '<i>⎘</i> Copy Code';
+                });
+                copyCodeBtn.innerHTML = '<i>✓</i> Copied!';
+            });
+        }
+        
+        function updateLineNumbers() {
+            const lines = codeInput.value.split('\n');
+            let lineNumbersHTML = '';
+            for (let i = 1; i <= lines.length; i++) {
+                lineNumbersHTML += `${i}<br>`;
+            }
+            lineNumbers.innerHTML = lineNumbersHTML;
+        }
+        
+        function updateCharCount() {
+            charCount.textContent = codeInput.value.length;
+        }
+
+        // AI Review Functions
+        function reviewCode() {
+            // Validate API key
+            const apiKey = localStorage.getItem('openrouter_api_key');
+            if (!apiKey) {
+                showError(apiKeyError, 'Please save your OpenRouter API key first.');
+                apiKeyError.scrollIntoView({ behavior: 'smooth' });
+                return;
+            }
+            
+            // Validate code input
+            const code = codeInput.value.trim();
+            if (code.length < 10) {
+                showError(reviewError, 'Please enter at least 10 characters of code to review.');
+                reviewError.scrollIntoView({ behavior: 'smooth' });
+                return;
+            }
+            
+            if (code.length > 5000) {
+                showError(reviewError, 'Code is too long. Please limit to 5000 characters for optimal review results.');
+                reviewError.scrollIntoView({ behavior: 'smooth' });
+                return;
+            }
+            
+            // Show loading state
+            reviewBtn.disabled = true;
+            reviewBtn.innerHTML = '<div class="spinner"></div> Analyzing...';
+            reviewError.style.display = 'none';
+            
+            // Get selected language and options
+            const language = languageSelect.value;
+            const options = {
+                bugs: bugDetectionToggle.checked,
+                optimization: performanceToggle.checked,
+                bestPractices: bestPracticesToggle.checked,
+                security: securityToggle.checked
+            };
+            
+            // Build prompt
+            const prompt = buildPrompt(code, language, options);
+            
+            // Call OpenRouter API
+            callOpenRouterAPI(apiKey, prompt, language)
+                .then(response => {
+                    // Parse and display results
+                    displayReviewResults(response, options);
+                    
+                    // Save to history
+                    saveToHistory(code, language, response);
+                    
+                    // Scroll to results
+                    reviewOutput.scrollIntoView({ behavior: 'smooth' });
+                })
+                .catch(error => {
+                    showError(reviewError, `Review failed: ${error.message || error}`);
+                    reviewOutput.style.display = 'none';
+                })
+                .finally(() => {
+                    // Reset button state
+                    reviewBtn.disabled = false;
+                    reviewBtn.innerHTML = '<span>Review Code</span>';
+                    reviewBtn.classList.add('pulse');
+                });
+        }
+        
+        function buildPrompt(code, language, options) {
+            // Build sections instruction based on toggles
+            const sections = [];
+            if (options.bugs) sections.push("🔴 Bugs Found");
+            if (options.optimization) sections.push("⚡ Optimization Tips");
+            if (options.bestPractices) sections.push("✅ Best Practices");
+            if (options.security) sections.push("🔐 Security Notes");
+            
+            const sectionsText = sections.length > 0 
+                ? `Focus on these specific areas:\n${sections.map(s => `- ${s}`).join('\n')}`
+                : "Provide a comprehensive review covering bugs, performance, best practices, and security.";
+            
+            return `You are a senior software engineer and code reviewer with expertise in ${language}. Review the following code carefully.
+
+${sectionsText}
+
+For each section that you report on, provide:
+1. A clear explanation of the issue or suggestion
+2. The relevant code snippet (if applicable)
+3. A corrected or improved example when possible
+4. A brief explanation of why the change is beneficial
+
+If a section has no relevant feedback, simply write "None" for that section.
+
+Respond using EXACTLY these section headers (if included in the focus areas):
+${sections.map(s => s).join('\n')}
+
+Here is the code to review:
+
+\`\`\`${language}
+${code}
+\`\`\`
+
+Begin your review now:`;
+        }
+        
+        async function callOpenRouterAPI(apiKey, prompt, language) {
+            const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${apiKey}`,
+                    'Content-Type': 'application/json',
+                    'HTTP-Referer': window.location.href,
+                    'X-Title': 'AI Code Reviewer'
+                },
+                body: JSON.stringify({
+                    model: 'openai/gpt-4o-mini', // Using a cost-effective but capable model
+                    messages: [
+                        {
+                            role: 'system',
+                            content: `You are an expert code reviewer specializing in ${language}. You provide concise, actionable feedback focused on practical improvements. You always respond with the exact section headers requested and never include additional commentary outside the sections.`
+                        },
+                        {
+                            role: 'user',
+                            content: prompt
+                        }
+                    ],
+                    temperature: 0.2,
+                    max_tokens: 2000
+                })
+            });
+            
+            if (!response.ok) {
+                const errorData = await response.json().catch(() => ({}));
+                throw new Error(errorData.error?.message || `API request failed with status ${response.status}`);
+            }
+            
+            const data = await response.json();
+            return data.choices[0].message.content;
+        }
+        
+        function displayReviewResults(response, options) {
+            // Show the review output section
+            reviewOutput.style.display = 'block';
+            reviewOutput.classList.add('fade-in');
+            
+            // Reset content
+            bugsContent.textContent = 'Analyzing...';
+            optimizationContent.textContent = 'Analyzing...';
+            bestPracticesContent.textContent = 'Analyzing...';
+            securityContent.textContent = 'Analyzing...';
+            
+            // Parse the response into sections
+            const sections = parseReviewResponse(response);
+            
+            // Update each section with parsed content or default message
+            bugsContent.textContent = options.bugs ? (sections.bugs || 'None') : 'Skipped by user selection';
+            optimizationContent.textContent = options.optimization ? (sections.optimization || 'None') : 'Skipped by user selection';
+            bestPracticesContent.textContent = options.bestPractices ? (sections.bestPractices || 'None') : 'Skipped by user selection';
+            securityContent.textContent = options.security ? (sections.security || 'None') : 'Skipped by user selection';
+            
+            // Remove loading state
+            setTimeout(() => {
+                reviewOutput.querySelectorAll('.review-content').forEach(el => {
+                    if (el.textContent === 'Analyzing...') {
+                        el.textContent = 'No feedback provided for this section.';
+                    }
+                });
+            }, 300);
+        }
+        
+        function parseReviewResponse(response) {
+            // Normalize line breaks
+            const normalizedResponse = response.replace(/\r\n/g, '\n');
+            
+            // Define section headers to look for
+            const sectionHeaders = [
+                { id: 'bugs', header: '🔴 Bugs Found' },
+                { id: 'optimization', header: '⚡ Optimization Tips' },
+                { id: 'bestPractices', header: '✅ Best Practices' },
+                { id: 'security', header: '🔐 Security Notes' }
+            ];
+            
+            // Initialize result object
+            const result = {
+                bugs: null,
+                optimization: null,
+                bestPractices: null,
+                security: null
+            };
+            
+            // Track which sections were found
+            const foundSections = [];
+            
+            // Find the starting index of each section
+            sectionHeaders.forEach(section => {
+                const index = normalizedResponse.indexOf(section.header);
+                if (index !== -1) {
+                    foundSections.push({
+                        id: section.id,
+                        header: section.header,
+                        startIndex: index
+                    });
+                }
+            });
+            
+            // Sort sections by their position in the response
+            foundSections.sort((a, b) => a.startIndex - b.startIndex);
+            
+            // Extract content for each section
+            for (let i = 0; i < foundSections.length; i++) {
+                const currentSection = foundSections[i];
+                const nextSection = foundSections[i + 1];
+                
+                // Get content from current section header to next section header (or end of response)
+                let contentStart = currentSection.startIndex + currentSection.header.length;
+                let contentEnd = nextSection ? nextSection.startIndex : normalizedResponse.length;
+                
+                // Extract and clean the content
+                let content = normalizedResponse.substring(contentStart, contentEnd).trim();
+                
+                // Remove common artifacts
+                content = content.replace(/^[-=*]+$/gm, '').trim();
+                
+                // Skip if content is just the header repeated or too short
+                if (content.length > 2 && !content.startsWith('🔴') && !content.startsWith('⚡') && 
+                    !content.startsWith('✅') && !content.startsWith('🔐')) {
+                    result[currentSection.id] = content;
+                }
+            }
+            
+            return result;
+        }
+
+        // History Functions
+        function saveToHistory(code, language, review) {
+            // Get existing history or initialize empty array
+            let history = JSON.parse(localStorage.getItem('code_review_history')) || [];
+            
+            // Create new history item
+            const historyItem = {
+                id: Date.now(),
+                timestamp: new Date().toISOString(),
+                code: code.substring(0, 100) + (code.length > 100 ? '...' : ''), // Store snippet
+                fullCode: code, // Store full code
+                language: language,
+                review: review
+            };
+            
+            // Add to beginning of history
+            history.unshift(historyItem);
+            
+            // Keep only last 5 items
+            if (history.length > 5) {
+                history = history.slice(0, 5);
+            }
+            
+            // Save to localStorage
+            localStorage.setItem('code_review_history', JSON.stringify(history));
+            
+            // Update history display
+            loadHistory();
+        }
+        
+        function loadHistory() {
+            const history = JSON.parse(localStorage.getItem('code_review_history')) || [];
+            
+            if (history.length === 0) {
+                historyList.innerHTML = `
+                    <div class="empty-state">
+                        <div>🕗</div>
+                        <p>No review history yet. Review some code to see it here!</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            historyList.innerHTML = '';
+            
+            history.forEach(item => {
+                // Format timestamp
+                const date = new Date(item.timestamp);
+                const formattedTime = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                const formattedDate = date.toLocaleDateString();
+                
+                const historyItemEl = document.createElement('div');
+                historyItemEl.className = 'history-item';
+                historyItemEl.innerHTML = `
+                    <div class="history-time">${formattedDate} at ${formattedTime}</div>
+                    <div class="history-code">${item.code.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</div>
+                    <div>
+                        <span class="history-language">${item.language}</span>
+                    </div>
+                `;
+                
+                historyItemEl.addEventListener('click', () => {
+                    // Restore code and language
+                    codeInput.value = item.fullCode;
+                    languageSelect.value = item.language;
+                    updateLanguageBadge();
+                    updateLineNumbers();
+                    updateCharCount();
+                    
+                    // Display the review
+                    const options = {
+                        bugs: true,
+                        optimization: true,
+                        bestPractices: true,
+                        security: true
+                    };
+                    displayReviewResults(item.review, options);
+                    reviewOutput.scrollIntoView({ behavior: 'smooth' });
+                });
+                
+                historyList.appendChild(historyItemEl);
+            });
+        }
+
+        // Utility Functions
+        function showError(element, message) {
+            element.textContent = message;
+            element.style.display = 'block';
+            
+            // Hide after 10 seconds
+            setTimeout(() => {
+                element.style.display = 'none';
+            }, 10000);
+        }
+        
+        function showTemporaryMessage(element, message, callback) {
+            const originalHTML = element.innerHTML;
+            element.innerHTML = `<i>✓</i> ${message}`;
+            
+            setTimeout(() => {
+                element.innerHTML = originalHTML;
+                if (callback) callback();
+            }, 2000);
+        }
+        
+        function copyReview() {
+            const reviewText = `
+AI Code Review Results
+======================
+Date: ${new Date().toLocaleString()}
+Language: ${languageSelect.value}
+
+${reviewOutput.textContent}
+            `;
+            
+            navigator.clipboard.writeText(reviewText).then(() => {
+                showTemporaryMessage(copyReviewBtn, 'Review copied!', () => {
+                    copyReviewBtn.innerHTML = '<i>⎘</i> Copy Full Review';
+                });
+                copyReviewBtn.innerHTML = '<i>✓</i> Copied!';
+            });
+        }
+        
+        function exportReview() {
+            const reviewText = `
+AI Code Review Results
+======================
+Date: ${new Date().toLocaleString()}
+Language: ${languageSelect.value}
+Code Reviewed:
+--------------
+${codeInput.value}
+
+Review Results:
+---------------
+${reviewOutput.textContent}
+            `;
+            
+            const blob = new Blob([reviewText], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `code-review-${new Date().toISOString().replace(/[:.]/g, '-')}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            setTimeout(() => {
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            }, 0);
+        }
+    </script>
+</body>
+</html>
